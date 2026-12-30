@@ -1,35 +1,47 @@
 # What Meyalo needs to work (updated 30 December 2026)
 
-One checklist, in the order to do it. Each step says **who** does it, **where**, and how to know it is **done**. Details behind each step are in `docs/deploy.md` and `docs/configuration.md`.
+One checklist, in the order to do it. Each step says **who** does it, **where**, and how to know it is **done**. Links to every dashboard and guide are in [Resources](#resources) at the end.
 
 Target: a working product to show in the Technovation Accelerator application (registration closes 26 February 2027).
+
+## At a glance
+
+- **Live now:** the website, https://meyalo.expo.app. It shows no events yet.
+- **Ready but not live:** the Android test build (shared by link, testers only; link in the status table) and the WhatsApp assistant (code tested, not deployed).
+- **Your next three actions**, in this order:
+  1. Make yourself curator and **publish 20 to 30 real events** (steps 6 and 7). The website becomes useful the moment they exist.
+  2. **Buy a domain and set up an email provider** (steps 1 to 4), so sign-in codes reach people reliably.
+  3. **Open a Google Play developer account** and start collecting 12 tester emails (step 12).
 
 ## Status today
 
 | Part | State | How it was checked |
 |---|---|---|
-| Website | **Live** at https://meyalo.expo.app (production deployment `d8ua7q07ug`) | HTTP 200 on `/`, `/events/`, `/privacy`, `/delete-account` |
-| Code | Commit `ea1c98b` pushed to `phase-1-2-foundation` | `git log`, `git push` output |
-| Checks | Typecheck, lint, 482 unit tests, web build pass | Run on 30 December. Not run: `supabase test db`, `pnpm test:rls` (need local Docker) |
-| Database (hosted Supabase) | Schema up to migration 015; **0 published events**; 13 topics | Read-only calls with the public key |
+| Website | **Live** at https://meyalo.expo.app (deployment `rh8vv38rzm`): every page answers with and without a trailing slash, page titles and descriptions set | HTTP 200 on every public page, 30 December |
+| Code | `main` and `phase-1-2-foundation` pushed, same files (`d941c5f`) | `git push` output |
+| Checks | Typecheck, lint, 547 unit tests, web build pass; database tests (210) and access-rule tests pass locally | Run on 30 December |
+| Database (hosted Supabase) | Schema up to migration 015 (016, for WhatsApp, not applied); **0 published events** | Read-only calls with the public key |
 | Supabase plan | **Free** (pauses after a week without use) | Dashboard header |
 | Sign-in emails | **Blocked**: Supabase's built-in sender cannot use the 6-digit code template | Dashboard: "Set up custom SMTP to edit templates" |
-| Server functions | `delete-account` and `translate-event` **not deployed** | Both return 404 |
-| Android / iOS | Not built, no store accounts | — |
+| Server functions | `delete-account`, `translate-event`, `whatsapp-webhook` **not deployed** | 404 |
+| Android | **Test build ready** (`.apk`, 30 December): [install page](https://expo.dev/accounts/meyalo237/projects/meyalo/builds/d300e4fc-ae1f-4bda-a83e-742ff23b1249), testers only; no Play account yet | EAS build output |
+| iOS | Not started | — |
 
 ## Steps
 
 ### 1. Domain (you)
+- Where: [Cloudflare Registrar](https://www.cloudflare.com/products/registrar/), [Porkbun](https://porkbun.com) or [Namecheap](https://www.namecheap.com).
 - Buy a domain. Free on 30 December (RDAP lookup, confirm at the registrar): `meyalo.app` (recommended), `getmeyalo.com`, `meyaloapp.com`. `meyalo.com` is taken.
-- Registrar: Cloudflare Registrar, Porkbun or Namecheap. Check the renewal price; decline paid add-ons; turn on two-factor login.
+- Check the renewal price; decline paid add-ons; turn on two-factor login.
 - **Done when** the domain shows in your registrar account.
 
 ### 2. Email provider (you)
-- Sign up with Resend or Brevo and add the domain.
+- Sign up with [Resend](https://resend.com) or [Brevo](https://www.brevo.com) and add the domain.
 - Copy the DNS records it shows (SPF, DKIM, often DMARC and MX) into the registrar's DNS page.
 - **Done when** the provider says the domain is verified.
 
 ### 3. Supabase SMTP (you, in the dashboard)
+- Where: [your Supabase project](https://supabase.com/dashboard/project/pbacgjztfmzzgjqrkafv). Guide: [Supabase custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 - Authentication → Emails → SMTP Settings: the provider's host, port, user and password (typed by you; never stored in the repo), sender `no-reply@<your domain>`, sender name `Meyalo`.
 - **Done when** the Templates tab no longer says "Set up custom SMTP to edit templates".
 
@@ -88,23 +100,24 @@ pnpm dlx supabase functions deploy delete-account
 - Both stores reject a privacy policy with placeholders.
 
 ### 12. Android (you create accounts; Claude builds)
-1. Google Play developer account (one-time fee, identity check).
+1. [Google Play Console](https://play.google.com/console) developer account (one-time fee, identity check).
 2. App `com.meyalo.app`: listing, data safety form (must match the privacy policy), deletion URL `https://meyalo.expo.app/delete-account`.
 3. `eas build --profile production --platform android`, then `eas submit --platform android --latest` to internal testing.
-4. Closed test: **at least 12 testers for 14 days in a row** (new personal accounts). Collect tester emails now.
+4. Closed test: **at least 12 testers for 14 days in a row** (new personal accounts; [Google's rule](https://support.google.com/googleplay/android-developer/answer/14151465)). Collect tester emails now.
+- Before the store: share the test build's link with a few trusted people ([how internal distribution works](https://docs.expo.dev/build/internal-distribution/)). Every new build has a new link; it uses the real database.
 5. Apply for production; Google reviews.
 - Realistic: account this week → public in early to mid February.
 
 ### 13. iOS (after Android)
-Apple Developer Program (yearly), App ID `com.meyalo.app` with Sign in with Apple, test on a real iPhone, `eas build` / `eas submit`, TestFlight, review.
+[Apple Developer Program](https://developer.apple.com/programs/) (yearly), App ID `com.meyalo.app` with Sign in with Apple, test on a real iPhone, `eas build` / `eas submit`, TestFlight, review.
 
 ### 14. After launch
-- Trailing slashes: fixed in the repository (not yet deployed). EAS Hosting serves `/x` from `x.html` and `/x/` from `x/index.html` only, so `pnpm build:web` now runs `scripts/url-aliases.mjs`, which copies each page to the other form; every public page carries one canonical address (`src/components/website/canonical.tsx`), matching the sitemap. Expo's `/_sitemap` debug page is switched off (`app.config.ts`). Nothing for you to configure: the daily rebuild uses `pnpm build:web`.
+- Trailing slashes: fixed and live (30 December). EAS Hosting serves `/x` from `x.html` and `/x/` from `x/index.html` only, so `pnpm build:web` now runs `scripts/url-aliases.mjs`, which copies each page to the other form; every public page carries one canonical address (`src/components/website/page-head.tsx`), matching the sitemap. Expo's `/_sitemap` debug page is switched off (`app.config.ts`). Nothing for you to configure: the daily rebuild uses `pnpm build:web`.
 - Page scrolling: the home page scrolls inside a box, not the document. Not fixable with CSS alone, because React Navigation positions every screen absolutely; it needs the website pages moved outside the app's navigators. Low SEO impact (the text is in the static HTML), mainly a mobile-browser comfort issue. Open.
-- Page titles: fixed in the repository (not yet deployed). `/privacy`, `/terms`, `/how-we-verify`, `/delete-account` and `/submit/` now have a title, a meta description (the page's own opening text, at most 160 characters) and Open Graph title and description (`src/components/website/page-head.tsx`). The static HTML is in English, the default language.
+- Page titles: fixed and live (30 December). `/privacy`, `/terms`, `/how-we-verify`, `/delete-account` and `/submit/` now have a title, a meta description (the page's own opening text, at most 160 characters) and Open Graph title and description (`src/components/website/page-head.tsx`). The static HTML is in English, the default language.
 - `.well-known` files for app links, error monitoring, daily rebuild job, Google sign-in.
 - WhatsApp Channel for the weekly post (console → Weekly post; copy by hand, Channels have no API).
-- WhatsApp assistant (phase 2): see `docs/whatsapp-assistant-research.md`.
+- WhatsApp assistant: built and tested, not deployed. Setup steps: `docs/whatsapp-assistant-setup.md`.
 
 ## Configuration you do, and where
 
@@ -119,10 +132,10 @@ Everything below is typed by you. Claude never handles these values.
 | Site URL, redirect URLs | Supabase → Authentication → URL Configuration | `https://meyalo.expo.app`; `https://meyalo.expo.app/**`, `meyalo://**` | To do |
 | Curator role | Supabase → SQL Editor | `insert into public.user_roles ...` (step 6) | To do |
 | Exposed schemas, pg_cron, MFA, plan | Supabase → Data API, Extensions, Organisation, Billing | Step 8 | To do |
-| Supabase values for **preview** builds | Terminal: `npx --registry=https://registry.npmjs.org eas-cli env:set --name EXPO_PUBLIC_SUPABASE_URL --value <url> --environment preview --visibility plaintext`, same for `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Same as in your `.env` (public by design) | **In progress**: the "android build" terminal tab is waiting for you to choose String. **Production already has them** (checked 30 Dec) |
+| Supabase values for **preview** builds | Terminal: `npx --registry=https://registry.npmjs.org eas-cli env:set --name EXPO_PUBLIC_SUPABASE_URL --value <url> --environment preview --visibility plaintext`, same for `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Same as in your `.env` (public by design) | **Done** (set by you, 30 Dec; publishable key) |
 | Site address, privacy, terms URLs | EAS environment variables (production and preview) | `https://meyalo.expo.app`, `/privacy`, `/terms` | **Done** (set by Claude, not secret) |
-| `EXPO_TOKEN` for the daily rebuild | expo.dev → Account settings → Access tokens → create a robot or personal token; then GitHub → repo Settings → Secrets and variables → Actions → New secret `EXPO_TOKEN` | The token | To do. Until it exists, the 04:00 UTC run on `main` fails (Claude cannot see GitHub secrets from here) |
-| Branch for the daily rebuild | GitHub: merge `phase-1-2-foundation` into `main` (scheduled runs use `main` only) | — | **Done** (merged and pushed, `aa4dd7c`) |
+| `EXPO_TOKEN` for the daily rebuild | [Expo access tokens](https://expo.dev/settings/access-tokens) → create a token; then [GitHub Actions secrets](https://github.com/Vanessa082/meyalo/settings/secrets/actions) (sign in first) → New secret `EXPO_TOKEN` | The token | To do. Until it exists, the 04:00 UTC run on `main` fails (Claude cannot see GitHub secrets from here) |
+| Branch for the daily rebuild | GitHub: merge `phase-1-2-foundation` into `main` (scheduled runs use `main` only) | — | **Done** (merged and pushed, `d941c5f`) |
 | Public WhatsApp number (optional) | EAS env `EXPO_PUBLIC_CONTACT_WHATSAPP` | A WhatsApp Business number, international form | Optional |
 | Supabase CLI login, function deploy | Terminal (step 10) | Your Supabase login | To do |
 | Google Play account, service account key | play.google.com/console; EAS asks for the key at first submit | — | To do |
@@ -131,7 +144,7 @@ Everything below is typed by you. Claude never handles these values.
 ## What the repository now automates
 
 - **Daily website rebuild**: `.github/workflows/deploy-website.yml` runs at 04:00 UTC (05:00 in Cameroon) and on demand from the Actions tab. It installs exactly the locked dependencies, runs typecheck, lint and tests, pulls the public production values from EAS, builds and deploys. It stops before deploying if any check fails. Actions are pinned to commits. It needs `EXPO_TOKEN` and runs on schedule only from `main`.
-- **Test builds for Android phones**: the `preview` profile in `eas.json` now builds an installable `.apk` (store builds stay `.aab`). Once preview has the Supabase values: `npx --registry=https://registry.npmjs.org eas-cli build --profile preview --platform android`, then share the install link with testers.
+- **Test builds for Android phones**: the `preview` profile in `eas.json` builds an installable `.apk` (store builds stay `.aab`): `npx --registry=https://registry.npmjs.org eas-cli build --profile preview --platform android`. The install link appears at the end and on the [Expo project page](https://expo.dev/accounts/meyalo237/projects/meyalo).
 
 ## Your decisions
 
@@ -149,3 +162,25 @@ Everything below is typed by you. Claude never handles these values.
 - Only the Supabase URL and the anon key go in `EXPO_PUBLIC_*` values: they ship to every user.
 - SMTP passwords, service-role keys and provider keys are typed by you into dashboards, never put in the repo or in public variables.
 - `.env` is gitignored (checked).
+
+## Resources
+
+| What | Link |
+|---|---|
+| Supabase project (database, auth, SMTP, SQL editor) | https://supabase.com/dashboard/project/pbacgjztfmzzgjqrkafv |
+| Supabase custom SMTP guide | https://supabase.com/docs/guides/auth/auth-smtp |
+| Expo project (builds, hosting, environment variables) | https://expo.dev/accounts/meyalo237/projects/meyalo |
+| Expo access tokens (for `EXPO_TOKEN`) | https://expo.dev/settings/access-tokens |
+| Test builds shared by link | https://docs.expo.dev/build/internal-distribution/ |
+| Submitting to Google Play with EAS | https://docs.expo.dev/submit/android/ |
+| GitHub secrets for the daily rebuild (sign in first) | https://github.com/Vanessa082/meyalo/settings/secrets/actions |
+| Google Play Console | https://play.google.com/console |
+| Google's 12-tester rule for new accounts | https://support.google.com/googleplay/android-developer/answer/14151465 |
+| Email providers | https://resend.com · https://www.brevo.com |
+| Domain registrars | https://www.cloudflare.com/products/registrar/ · https://porkbun.com · https://www.namecheap.com |
+| Meta (WhatsApp assistant) | https://business.facebook.com · https://developers.facebook.com/apps |
+| Apple Developer Program | https://developer.apple.com/programs/ |
+| Technovation | https://technovation.org |
+| Repository guides | `docs/deploy.md`, `docs/configuration.md`, `docs/environment.md`, `docs/whatsapp-assistant-setup.md` |
+
+All links checked on 30 December 2026 (Namecheap blocks automated checks; the GitHub settings page needs you signed in).
