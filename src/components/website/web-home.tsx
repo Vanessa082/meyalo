@@ -6,6 +6,9 @@ import {
   CircleAlert,
   CircleCheck,
   MessageCircle,
+  Sparkles,
+  Target,
+  Users,
 } from 'lucide-react-native';
 import { useState } from 'react';
 import {
@@ -151,7 +154,12 @@ export function WebHome() {
               {` ${t('site.heroAfter')}`}
             </Text>
             <View {...siteMark('intro')}>
-              <Text variant="body" tone="secondary" style={styles.lead}>
+              <Text
+                {...siteMark('lead')}
+                variant="body"
+                tone="secondary"
+                style={styles.lead}
+              >
                 {t('site.heroLead')}
               </Text>
               <Stack direction="row" gap="md" wrap align="center">
@@ -165,7 +173,10 @@ export function WebHome() {
                   }
                 />
                 <Link href="/how-we-verify">
-                  <Text variant="callout" style={{ color: colors.textLink }}>
+                  <Text
+                    variant="callout"
+                    style={[styles.tapTarget, { color: colors.textLink }]}
+                  >
                     {t('site.checkedLink')}
                   </Text>
                 </Link>
@@ -330,10 +341,46 @@ export function WebHome() {
             />
           </View>
 
+          <Stack gap="xxl">
+            <Text
+              {...siteMark('big')}
+              variant="display"
+              accessibilityRole="header"
+            >
+              {t('site.featuresTitle')}
+            </Text>
+            <View {...siteMark('features', 'reveal')}>
+              <Feature
+                icon={Target}
+                title={t('site.featGoalTitle')}
+                body={t('site.featGoalBody')}
+              />
+              <Feature
+                icon={Users}
+                title={t('site.featFriendsTitle')}
+                body={t('site.featFriendsBody')}
+              />
+              {/* Marked "coming soon" until the number or Channel is set,
+                  so the page never promises a link that is not there. */}
+              <Feature
+                icon={MessageCircle}
+                title={t('site.featWhatsAppTitle')}
+                body={t('site.featWhatsAppBody')}
+                soon={!contact && !publicEnv.whatsappChannelUrl}
+              />
+              <Feature
+                icon={Sparkles}
+                title={t('site.featAssistantTitle')}
+                body={t('site.featAssistantBody')}
+                soon
+              />
+            </View>
+          </Stack>
+
           <ForceDark
             style={[styles.organisers, { backgroundColor: colors.background }]}
           >
-            <Stack gap="sm" style={styles.grow}>
+            <Stack gap="sm" style={styles.organisersText}>
               <Text variant="title1" accessibilityRole="header">
                 {t('site.closingTitle')}
               </Text>
@@ -511,6 +558,53 @@ function Panel({
   );
 }
 
+/** One thing Meyalo does. `soon` marks what is planned, not yet available. */
+function Feature({
+  icon: Icon,
+  title,
+  body,
+  soon = false,
+}: {
+  icon: typeof Target;
+  title: string;
+  body: string;
+  soon?: boolean;
+}) {
+  const colors = useTheme();
+  const { t } = useTranslation();
+  return (
+    <View
+      style={[
+        styles.feature,
+        { borderColor: colors.border, backgroundColor: colors.surface },
+      ]}
+    >
+      <Stack direction="row" align="center" justify="space-between">
+        <View
+          style={[styles.featureIcon, { backgroundColor: colors.primarySoft }]}
+        >
+          <Icon size={22} color={colors.primary} />
+        </View>
+        {soon ? (
+          <View
+            style={[styles.soon, { backgroundColor: colors.surfaceSecondary }]}
+          >
+            <Text variant="caption" tone="secondary">
+              {t('site.soon')}
+            </Text>
+          </View>
+        ) : null}
+      </Stack>
+      <Text variant="headline" accessibilityRole="header">
+        {title}
+      </Text>
+      <Text variant="callout" tone="secondary">
+        {body}
+      </Text>
+    </View>
+  );
+}
+
 function Step({
   index,
   title,
@@ -557,6 +651,10 @@ const styles = StyleSheet.create({
   },
   lead: {
     maxWidth: 560,
+  },
+  // At least 44 px tall with the text's own line height (WCAG 2.5.8 asks 24).
+  tapTarget: {
+    paddingVertical: Spacing.md,
   },
   video: {
     width: '100%',
@@ -631,9 +729,35 @@ const styles = StyleSheet.create({
     padding: Spacing.xxl,
     gap: Spacing.lg,
   },
+  feature: {
+    borderWidth: 1,
+    borderRadius: Radius.lg,
+    padding: Spacing.xxl,
+    gap: Spacing.md,
+  },
+  featureIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: Radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  soon: {
+    borderRadius: Radius.full,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+  },
   step: {
     borderTopWidth: 2,
     paddingTop: Spacing.lg,
+  },
+  // flex: 1 would mean flex-basis 0: the text never wraps the row and
+  // shrinks beside the button instead. A real basis makes the row wrap
+  // onto two lines on phones.
+  organisersText: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 320,
   },
   organisers: {
     flexDirection: 'row',

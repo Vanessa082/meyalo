@@ -34,14 +34,20 @@ export function SiteFooter() {
       <View style={styles.links}>
         {PAGES.map(([label, href]) => (
           <Link key={label} href={href} style={{ color: colors.textLink }}>
-            <Text variant="footnote" style={{ color: colors.textLink }}>
+            <Text
+              variant="callout"
+              style={[styles.link, { color: colors.textLink }]}
+            >
               {t(label)}
             </Text>
           </Link>
         ))}
         {contact ? (
           <Link href={contact as Href} target="_blank" rel="noopener">
-            <Text variant="footnote" style={{ color: colors.textLink }}>
+            <Text
+              variant="callout"
+              style={[styles.link, { color: colors.textLink }]}
+            >
               {t('site.footerWhatsApp')}
             </Text>
           </Link>
@@ -52,7 +58,10 @@ export function SiteFooter() {
             target="_blank"
             rel="noopener"
           >
-            <Text variant="footnote" style={{ color: colors.textLink }}>
+            <Text
+              variant="callout"
+              style={[styles.link, { color: colors.textLink }]}
+            >
               {t('site.footerChannel')}
             </Text>
           </Link>
@@ -75,6 +84,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     columnGap: Spacing.lg,
-    rowGap: Spacing.sm,
+  },
+  // Taller links: easy to tap on a phone (about 44 px each).
+  link: {
+    paddingVertical: Spacing.sm,
   },
 });
