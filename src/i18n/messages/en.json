@@ -667,7 +667,17 @@
     "withTitle": "On Meyalo",
     "with1": "Confirmed with the organiser or its official page, and you can see which.",
     "with2": "The date, place, language and price, before you leave home.",
-    "with3": "Nothing that asks you to pay to apply."
+    "with3": "Nothing that asks you to pay to apply.",
+    "featuresTitle": "Made for how you plan",
+    "featGoalTitle": "Start from your goal",
+    "featGoalBody": "Pick what you are working towards, like a job, a skill or funding, and see only the events that help.",
+    "featFriendsTitle": "Go with friends",
+    "featFriendsBody": "Send a private plan on WhatsApp. Friends answer with a first name, no app or account needed. Plans are deleted a day after the event.",
+    "featWhatsAppTitle": "Meyalo on WhatsApp",
+    "featWhatsAppBody": "Forward us an event you have seen, ask us a question, and follow the week's checked events on our WhatsApp Channel.",
+    "featAssistantTitle": "Your event assistant",
+    "featAssistantBody": "Tell Meyalo your goal and city in a WhatsApp chat and get checked events back, without installing anything.",
+    "soon": "Coming soon"
   },
   "digest": {
     "title": "Meyalo: events this week",

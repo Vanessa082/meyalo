@@ -667,7 +667,17 @@
     "withTitle": "Sur Meyalo",
     "with1": "Confirmé auprès de l'organisateur ou de sa page officielle, et vous voyez lequel.",
     "with2": "La date, le lieu, la langue et le prix, avant de sortir de chez vous.",
-    "with3": "Rien qui vous demande de payer pour postuler."
+    "with3": "Rien qui vous demande de payer pour postuler.",
+    "featuresTitle": "Pensé pour votre façon de vous organiser",
+    "featGoalTitle": "Partez de votre objectif",
+    "featGoalBody": "Choisissez ce que vous visez, un emploi, une compétence ou un financement, et voyez seulement les événements qui vous aident.",
+    "featFriendsTitle": "Allez-y entre amis",
+    "featFriendsBody": "Envoyez un plan privé sur WhatsApp. Vos amis répondent avec un prénom, sans application ni compte. Les plans sont supprimés le lendemain de l’événement.",
+    "featWhatsAppTitle": "Meyalo sur WhatsApp",
+    "featWhatsAppBody": "Transférez-nous un événement repéré, posez-nous une question et suivez les événements vérifiés de la semaine sur notre chaîne WhatsApp.",
+    "featAssistantTitle": "Votre assistant événements",
+    "featAssistantBody": "Indiquez votre objectif et votre ville dans une discussion WhatsApp et recevez des événements vérifiés, sans rien installer.",
+    "soon": "Bientôt"
   },
   "digest": {
     "title": "Meyalo : les événements de la semaine",
