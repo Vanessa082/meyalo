@@ -3,6 +3,7 @@ import {
   useServerDocumentContext,
 } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
+import { SITE_STYLESHEET } from '@/components/website/site-styles';
 import { themeStylesheet } from '@/theme/css-vars';
 
 /**
@@ -28,6 +29,11 @@ export default function Root({ children }: PropsWithChildren) {
           id="meyalo-theme"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: CSS built at export time from our own colour table, no user input
           dangerouslySetInnerHTML={{ __html: themeStylesheet() }}
+        />
+        <style
+          id="meyalo-site"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant from our own source, no user input
+          dangerouslySetInnerHTML={{ __html: SITE_STYLESHEET }}
         />
         {headNodes}
       </head>

@@ -9,9 +9,9 @@ import { whatsAppContactUrl } from '@/services/share';
 import { Spacing } from '@/theme';
 
 const PAGES: [TxKeyPath, Href][] = [
-  ['site.footerEvents', '/events'],
+  ['site.footerEvents', '/events/'],
   ['site.footerHowWeVerify', '/how-we-verify'],
-  ['site.footerSuggest', '/submit'],
+  ['site.footerSuggest', '/submit/'],
   ['site.footerPrivacy', '/privacy'],
   ['site.footerTerms', '/terms'],
   ['site.footerDeleteAccount', '/delete-account'],

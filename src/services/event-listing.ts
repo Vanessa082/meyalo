@@ -1,5 +1,6 @@
 import { OTHER_CITIES, QUICK_PICK_CITIES } from '../config/discovery/cities.ts';
-import type { EventCardData } from '../types/event.type.ts';
+import { GOAL_OFFERS, type GoalId } from '../config/discovery/goals.ts';
+import type { EventCardData, VerificationState } from '../types/event.type.ts';
 import { eventSpan } from './event-time.ts';
 import { samePlace } from './geo.ts';
 import { zonedDay } from './zoned-time.ts';
@@ -21,6 +22,14 @@ export interface ListingItem {
   /** A launch city from config/discovery/cities.ts, null online or unknown. */
   cityId: string | null;
   category: string;
+  /** Offer ids, matched against goals on the home page. */
+  offers: string[];
+  verificationState: VerificationState | null;
+  /** ISO instant; registration closes then. */
+  registrationDeadline: string | null;
+  /** The 640 px card photo, only when the organiser's rights are recorded. */
+  coverImageUrl: string | null;
+  coverImageAlt: string | null;
 }
 
 const CITIES = [...QUICK_PICK_CITIES, ...OTHER_CITIES];
@@ -40,7 +49,19 @@ export function toListingItem(event: EventCardData): ListingItem {
     city: event.city ?? null,
     cityId: city?.id ?? null,
     category: event.primaryCategory,
+    offers: event.offers,
+    verificationState: event.verificationState ?? null,
+    registrationDeadline: event.registrationDeadline ?? null,
+    coverImageUrl: event.coverImageUrl ?? null,
+    coverImageAlt: event.coverImageAlt ?? null,
   };
+}
+
+/** Whether an event offers something the goal needs (config/discovery/goals). */
+export function matchesGoal(item: ListingItem, goal: GoalId): boolean {
+  // Lists written by an older build have no offers.
+  const offers = item.offers ?? [];
+  return GOAL_OFFERS[goal].some((offer) => offers.includes(offer));
 }
 
 /** Events that have not started, grouped by their local day, soonest first. */
@@ -78,13 +99,15 @@ export function buildSitemap(
   baseUrl: string,
   pages: { cityIds: readonly string[]; eventIds: readonly string[] },
 ): string {
+  // Folder pages (events/index.html, submit/index.html) load only with the
+  // trailing slash on EAS Hosting; without it the host answers 404.
   const paths = [
     '/',
-    '/events',
+    '/events/',
     ...pages.cityIds.map((id) => `/events/${id}`),
     ...pages.eventIds.map((id) => `/event/${id}`),
     '/how-we-verify',
-    '/submit',
+    '/submit/',
     '/privacy',
     '/terms',
   ];

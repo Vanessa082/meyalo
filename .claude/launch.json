@@ -9,6 +9,12 @@
         "start"
       ],
       "port": 3000
+    },
+    {
+      "name": "site-dist",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4820", "--bind", "127.0.0.1", "--directory", "dist"],
+      "port": 4820
     }
   ]
 }
