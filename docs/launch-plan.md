@@ -68,7 +68,7 @@ EXPO_PUBLIC_APP_BASE_URL=https://meyalo.expo.app EXPO_PUBLIC_PRIVACY_POLICY_URL=
 npx --registry=https://registry.npmjs.org eas-cli deploy --prod
 ```
 - `--registry` is needed only on this computer: the global npm settings point at another registry whose login has expired.
-- Later: store these values as EAS environment variables (`docs/deploy.md` section 2) and rebuild daily with a scheduled job, so new events get link previews.
+- The values are now in the EAS environments, and `.github/workflows/deploy-website.yml` rebuilds daily once `EXPO_TOKEN` is set (see "Configuration you do").
 - Optional value: `EXPO_PUBLIC_CONTACT_WHATSAPP` (shown publicly; use a WhatsApp Business number, not a personal one).
 
 ### 10. Server functions (you run the login; Claude can guide)
@@ -103,6 +103,32 @@ Apple Developer Program (yearly), App ID `com.meyalo.app` with Sign in with Appl
 - `.well-known` files for app links, error monitoring, daily rebuild job, Google sign-in.
 - WhatsApp Channel for the weekly post (console → Weekly post; copy by hand, Channels have no API).
 - WhatsApp assistant (phase 2): see `docs/whatsapp-assistant-research.md`.
+
+## Configuration you do, and where
+
+Everything below is typed by you. Claude never handles these values.
+
+| What | Where | Value | Status (30 Dec) |
+|---|---|---|---|
+| Domain + DNS records for email | Your registrar's DNS page | Records shown by the email provider | To do |
+| SMTP host, port, user, password, sender | Supabase → Authentication → Emails → SMTP Settings | From the email provider; sender `no-reply@<domain>` | To do |
+| Sign-in template | Supabase → Authentication → Emails → Templates (Magic link or OTP, Confirm sign up) | `supabase/templates/sign-in-code.html` | Blocked until SMTP |
+| OTP length | Supabase → Authentication → Sign In / Providers → Email | 6 | To check |
+| Site URL, redirect URLs | Supabase → Authentication → URL Configuration | `https://meyalo.expo.app`; `https://meyalo.expo.app/**`, `meyalo://**` | To do |
+| Curator role | Supabase → SQL Editor | `insert into public.user_roles ...` (step 6) | To do |
+| Exposed schemas, pg_cron, MFA, plan | Supabase → Data API, Extensions, Organisation, Billing | Step 8 | To do |
+| Supabase values for **preview** builds | Terminal: `npx --registry=https://registry.npmjs.org eas-cli env:set --name EXPO_PUBLIC_SUPABASE_URL --value <url> --environment preview --visibility plaintext`, same for `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Same as in your `.env` (public by design) | To do. **Production already has them** |
+| Site address, privacy, terms URLs | EAS environment variables (production and preview) | `https://meyalo.expo.app`, `/privacy`, `/terms` | **Done** (set by Claude, not secret) |
+| `EXPO_TOKEN` for the daily rebuild | expo.dev → Account settings → Access tokens → create a robot or personal token; then GitHub → repo Settings → Secrets and variables → Actions → New secret `EXPO_TOKEN` | The token | To do |
+| Branch for the daily rebuild | GitHub: merge `phase-1-2-foundation` into `main` (scheduled runs use `main` only) | — | Your decision |
+| Public WhatsApp number (optional) | EAS env `EXPO_PUBLIC_CONTACT_WHATSAPP` | A WhatsApp Business number, international form | Optional |
+| Supabase CLI login, function deploy | Terminal (step 10) | Your Supabase login | To do |
+| Google Play account, service account key | play.google.com/console; EAS asks for the key at first submit | — | To do |
+
+## What the repository now automates
+
+- **Daily website rebuild**: `.github/workflows/deploy-website.yml` runs at 04:00 UTC (05:00 in Cameroon) and on demand from the Actions tab. It installs exactly the locked dependencies, runs typecheck, lint and tests, pulls the public production values from EAS, builds and deploys. It stops before deploying if any check fails. Actions are pinned to commits. It needs `EXPO_TOKEN` and runs on schedule only from `main`.
+- **Test builds for Android phones**: the `preview` profile in `eas.json` now builds an installable `.apk` (store builds stay `.aab`). Once preview has the Supabase values: `npx --registry=https://registry.npmjs.org eas-cli build --profile preview --platform android`, then share the install link with testers.
 
 ## Your decisions
 
