@@ -434,3 +434,9 @@ verify_jwt = true
 # and only translates published events (supabase/functions/translate-event).
 [functions.translate-event]
 verify_jwt = false
+
+# WhatsApp assistant webhook. Meta calls it without a Supabase JWT, so the
+# gateway check is off; the function verifies Meta's X-Hub-Signature-256 on
+# every POST and refuses anything unsigned (supabase/functions/whatsapp-webhook).
+[functions.whatsapp-webhook]
+verify_jwt = false
