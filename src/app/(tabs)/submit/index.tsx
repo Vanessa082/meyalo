@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { InlineMessage } from '@/components/ui/inline-message';
 import { Page } from '@/components/ui/page';
 import { Text } from '@/components/ui/text';
+import { PageHead } from '@/components/website/page-head';
 import { publicEnv, publicUrl } from '@/config/env';
 import { useConsentForm } from '@/hooks/use-consent';
 import { useSubmitEvent } from '@/hooks/use-supply';
@@ -59,6 +60,11 @@ export default function SubmitScreen() {
 
   return (
     <Page width="readable">
+      <PageHead
+        path="/submit/"
+        title={t('submit.title')}
+        description={t('submit.intro')}
+      />
       <Text variant="title1" accessibilityRole="header">
         {t('submit.title')}
       </Text>

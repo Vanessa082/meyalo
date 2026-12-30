@@ -3,6 +3,7 @@ import { InlineMessage } from '@/components/ui/inline-message';
 import { Page } from '@/components/ui/page';
 import { Stack } from '@/components/ui/stack';
 import { Text } from '@/components/ui/text';
+import { PageHead } from '@/components/website/page-head';
 import { LEGAL_LABELS, LEGAL_LAST_UPDATED } from '@/content/legal/common';
 import type { LegalBlock, LocalizedLegalDocument } from '@/content/legal/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -11,15 +12,23 @@ import { Radius, Spacing } from '@/theme';
 
 /**
  * Renders one legal document in the app language. Static content with no data
- * fetching, so the page works offline and on any static host.
+ * fetching, so the page works offline and on any static host. `path` is the
+ * page's public address, for its title, description and canonical tag.
  */
-export function LegalPage({ document }: { document: LocalizedLegalDocument }) {
+export function LegalPage({
+  document,
+  path,
+}: {
+  document: LocalizedLegalDocument;
+  path: string;
+}) {
   const { language } = useTranslation();
   const doc = document[language];
   const labels = LEGAL_LABELS[language];
 
   return (
     <Page width="readable">
+      <PageHead path={path} title={doc.title} description={doc.intro} />
       <Stack gap="xs">
         <Text variant="title1" accessibilityRole="header">
           {doc.title}

@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { ListingItem } from './event-listing.ts';
-import { homeStructuredData, jsonForScript } from './site-seo.ts';
+import {
+  homeStructuredData,
+  jsonForScript,
+  metaDescription,
+} from './site-seo.ts';
 
 const BASE = 'https://meyalo.expo.app';
 
@@ -79,5 +83,28 @@ describe('json for a script tag', () => {
     assert.deepEqual(JSON.parse(out), {
       name: '</script><script>alert(1)</script>',
     });
+  });
+});
+
+describe('metaDescription', () => {
+  it('keeps a short text as it is, on one line', () => {
+    assert.equal(
+      metaDescription('  Checked events\nin  Cameroon. '),
+      'Checked events in Cameroon.',
+    );
+  });
+
+  it('cuts a long text at a word, with an ellipsis, within 160 characters', () => {
+    const text = 'word '.repeat(60);
+    const out = metaDescription(text);
+    assert.ok(out.length <= 160, String(out.length));
+    assert.ok(out.endsWith('…'));
+    assert.ok(!out.includes('wor…'));
+  });
+
+  it('cuts a single very long word hard rather than returning nothing', () => {
+    const out = metaDescription('x'.repeat(300));
+    assert.equal(out.length, 160);
+    assert.ok(out.endsWith('…'));
   });
 });

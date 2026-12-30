@@ -68,7 +68,7 @@
     "test:rls": "node scripts/test-rls.mjs",
     "curator:local": "node scripts/create-local-curator.mjs",
     "postinstall": "node scripts/build-event-previews.mjs --empty-if-missing",
-    "build:web": "node scripts/build-event-previews.mjs && expo export --platform web --clear"
+    "build:web": "node scripts/build-event-previews.mjs && expo export --platform web --clear && node scripts/url-aliases.mjs dist"
   },
   "private": true,
   "packageManager": "pnpm@10.24.0"

@@ -92,7 +92,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     favicon: './assets/brand/favicon/favicon-32x32.png',
   },
   plugins: [
-    'expo-router',
+    // No /_sitemap debug page on the public website: it lists every route,
+    // including the console. Search engines get public/sitemap.xml instead.
+    ['expo-router', { sitemap: false }],
     'expo-dev-client',
     [
       'expo-splash-screen',
