@@ -42,7 +42,8 @@ export function SiteEventsPage({ cityId }: { cityId?: string }) {
   const title = city
     ? t('site.eventsCityTitle', { city: city.name })
     : t('site.eventsTitle');
-  const canonical = publicUrl(city ? `/events/${city.id}` : '/events');
+  // Same address as the sitemap: the folder page needs its trailing slash.
+  const canonical = publicUrl(city ? `/events/${city.id}` : '/events/');
   const cities = citiesWithEvents()
     .map((id) => CITIES.find((known) => known.id === id))
     .filter((known): known is (typeof CITIES)[number] => Boolean(known));
@@ -68,7 +69,7 @@ export function SiteEventsPage({ cityId }: { cityId?: string }) {
           <Text variant="footnote" tone="muted">
             {t('site.cities')}
           </Text>
-          <Link href="/events">
+          <Link href="/events/">
             <Text
               variant="footnote"
               weight={city ? 'regular' : 'bold'}

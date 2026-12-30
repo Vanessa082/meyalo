@@ -40,6 +40,20 @@ describe('web theme variables', () => {
     );
   });
 
+  it('lets one part of the page force the light palette', () => {
+    const css = themeStylesheet();
+    const forced = css.split('[data-theme="light"]')[1]?.split('}')[0];
+    assert.ok(forced, 'has a forced-light rule');
+    for (const [key, value] of Object.entries(Colors.light)) {
+      assert.ok(forced.includes(`${cssVar(key)}:${value};`), key);
+    }
+    // After the media query, so it wins for people in dark mode too.
+    assert.ok(
+      css.indexOf('[data-theme="light"]') >
+        css.indexOf('@media (prefers-color-scheme: dark)'),
+    );
+  });
+
   it('paints the page background before any script runs', () => {
     const css = themeStylesheet();
     assert.match(css, /color-scheme:light dark/);

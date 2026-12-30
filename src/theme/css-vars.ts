@@ -34,6 +34,8 @@ export function themeStylesheet(): string {
     // ForceDark (components/ui/force-dark) marks a subtree that must stay
     // dark, e.g. text over the welcome video.
     `[data-theme="dark"]{color-scheme:dark;${declarations(Colors.dark)}}`,
+    // The website keeps one clean look whatever the visitor's system theme.
+    `[data-theme="light"]{color-scheme:light;${declarations(Colors.light)}}`,
     `html,body{background-color:var(${cssVar('background')});}`,
   ].join('');
 }

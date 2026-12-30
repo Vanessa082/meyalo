@@ -5,6 +5,7 @@ import {
   buildRobots,
   buildSitemap,
   type ListingItem,
+  matchesGoal,
   toListingItem,
   upcomingByDay,
 } from './event-listing.ts';
@@ -43,12 +44,73 @@ describe('list items', () => {
       city: 'Yaounde',
       cityId: 'yaounde',
       category: 'Conference',
+      offers: [],
+      verificationState: null,
+      registrationDeadline: null,
+      coverImageUrl: null,
+      coverImageAlt: null,
     });
+  });
+
+  it('keeps the card photo and its description when the event has one', () => {
+    const item = toListingItem(
+      event({
+        coverImageUrl: 'https://example.supabase.co/storage/v1/cover-640.webp',
+        coverImageAlt: 'Participants at laptops in a training room',
+      }),
+    );
+    assert.equal(
+      item.coverImageUrl,
+      'https://example.supabase.co/storage/v1/cover-640.webp',
+    );
+    assert.equal(
+      item.coverImageAlt,
+      'Participants at laptops in a training room',
+    );
+  });
+
+  it('keeps what the home page filters and labels by', () => {
+    const item = toListingItem(
+      event({
+        offers: ['hiring', 'learning'],
+        verificationState: 'organizer_confirmed',
+        registrationDeadline: '2026-11-20T22:59:00Z',
+      }),
+    );
+    assert.deepEqual(item.offers, ['hiring', 'learning']);
+    assert.equal(item.verificationState, 'organizer_confirmed');
+    assert.equal(item.registrationDeadline, '2026-11-20T22:59:00Z');
   });
 
   it('has no city id for online events or unknown places', () => {
     assert.equal(toListingItem(event({ format: 'virtual' })).cityId, null);
     assert.equal(toListingItem(event({ city: 'Atlantis' })).cityId, null);
+  });
+});
+
+describe('matches goal', () => {
+  const item = (offers: string[]) => toListingItem(event({ offers }));
+
+  it('matches when an event offers what the goal needs', () => {
+    assert.equal(matchesGoal(item(['hiring']), 'find_work'), true);
+    assert.equal(matchesGoal(item(['pitching']), 'find_funding'), true);
+  });
+
+  it('does not match an event that offers something else', () => {
+    assert.equal(matchesGoal(item(['learning']), 'find_work'), false);
+    assert.equal(matchesGoal(item([]), 'learn_skills'), false);
+  });
+
+  it('never matches a goal that no offer represents', () => {
+    assert.equal(matchesGoal(item(['learning']), 'stay_informed'), false);
+  });
+
+  it('treats a list from an older build without offers as matching nothing', () => {
+    const old = {
+      ...item(['hiring']),
+      offers: undefined,
+    } as unknown as ListingItem;
+    assert.equal(matchesGoal(old, 'find_work'), false);
   });
 });
 
@@ -89,11 +151,11 @@ describe('sitemap and robots', () => {
     const xml = buildSitemap(BASE, { cityIds: ['douala'], eventIds: ['e1'] });
     for (const path of [
       '/',
-      '/events',
+      '/events/',
       '/events/douala',
       '/event/e1',
       '/how-we-verify',
-      '/submit',
+      '/submit/',
     ]) {
       assert.ok(xml.includes(`<loc>${BASE}${path}</loc>`), path);
     }
