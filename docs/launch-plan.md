@@ -99,7 +99,9 @@ pnpm dlx supabase functions deploy delete-account
 Apple Developer Program (yearly), App ID `com.meyalo.app` with Sign in with Apple, test on a real iPhone, `eas build` / `eas submit`, TestFlight, review.
 
 ### 14. After launch
-- `/events` and `/submit` without the trailing slash return 404 on EAS Hosting (checked): add redirects or accept.
+- Trailing slashes: fixed in the repository (not yet deployed). EAS Hosting serves `/x` from `x.html` and `/x/` from `x/index.html` only, so `pnpm build:web` now runs `scripts/url-aliases.mjs`, which copies each page to the other form; every public page carries one canonical address (`src/components/website/canonical.tsx`), matching the sitemap. Expo's `/_sitemap` debug page is switched off (`app.config.ts`). Nothing for you to configure: the daily rebuild uses `pnpm build:web`.
+- Page scrolling: the home page scrolls inside a box, not the document. Not fixable with CSS alone, because React Navigation positions every screen absolutely; it needs the website pages moved outside the app's navigators. Low SEO impact (the text is in the static HTML), mainly a mobile-browser comfort issue. Open.
+- Page titles: fixed in the repository (not yet deployed). `/privacy`, `/terms`, `/how-we-verify`, `/delete-account` and `/submit/` now have a title, a meta description (the page's own opening text, at most 160 characters) and Open Graph title and description (`src/components/website/page-head.tsx`). The static HTML is in English, the default language.
 - `.well-known` files for app links, error monitoring, daily rebuild job, Google sign-in.
 - WhatsApp Channel for the weekly post (console → Weekly post; copy by hand, Channels have no API).
 - WhatsApp assistant (phase 2): see `docs/whatsapp-assistant-research.md`.
@@ -117,13 +119,14 @@ Everything below is typed by you. Claude never handles these values.
 | Site URL, redirect URLs | Supabase → Authentication → URL Configuration | `https://meyalo.expo.app`; `https://meyalo.expo.app/**`, `meyalo://**` | To do |
 | Curator role | Supabase → SQL Editor | `insert into public.user_roles ...` (step 6) | To do |
 | Exposed schemas, pg_cron, MFA, plan | Supabase → Data API, Extensions, Organisation, Billing | Step 8 | To do |
-| Supabase values for **preview** builds | Terminal: `npx --registry=https://registry.npmjs.org eas-cli env:set --name EXPO_PUBLIC_SUPABASE_URL --value <url> --environment preview --visibility plaintext`, same for `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Same as in your `.env` (public by design) | To do. **Production already has them** |
+| Supabase values for **preview** builds | Terminal: `npx --registry=https://registry.npmjs.org eas-cli env:set --name EXPO_PUBLIC_SUPABASE_URL --value <url> --environment preview --visibility plaintext`, same for `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Same as in your `.env` (public by design) | **In progress**: the "android build" terminal tab is waiting for you to choose String. **Production already has them** (checked 30 Dec) |
 | Site address, privacy, terms URLs | EAS environment variables (production and preview) | `https://meyalo.expo.app`, `/privacy`, `/terms` | **Done** (set by Claude, not secret) |
-| `EXPO_TOKEN` for the daily rebuild | expo.dev → Account settings → Access tokens → create a robot or personal token; then GitHub → repo Settings → Secrets and variables → Actions → New secret `EXPO_TOKEN` | The token | To do |
-| Branch for the daily rebuild | GitHub: merge `phase-1-2-foundation` into `main` (scheduled runs use `main` only) | — | Your decision |
+| `EXPO_TOKEN` for the daily rebuild | expo.dev → Account settings → Access tokens → create a robot or personal token; then GitHub → repo Settings → Secrets and variables → Actions → New secret `EXPO_TOKEN` | The token | To do. Until it exists, the 04:00 UTC run on `main` fails (Claude cannot see GitHub secrets from here) |
+| Branch for the daily rebuild | GitHub: merge `phase-1-2-foundation` into `main` (scheduled runs use `main` only) | — | **Done** (merged and pushed, `aa4dd7c`) |
 | Public WhatsApp number (optional) | EAS env `EXPO_PUBLIC_CONTACT_WHATSAPP` | A WhatsApp Business number, international form | Optional |
 | Supabase CLI login, function deploy | Terminal (step 10) | Your Supabase login | To do |
 | Google Play account, service account key | play.google.com/console; EAS asks for the key at first submit | — | To do |
+| WhatsApp assistant: Meta app, 8 function secrets, webhook URL | Meta developer dashboard and `supabase secrets set` | Full list in `docs/whatsapp-assistant-setup.md` | To do (code built and tested, not deployed) |
 
 ## What the repository now automates
 

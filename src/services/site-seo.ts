@@ -104,3 +104,19 @@ export function homeStructuredData(
 export function jsonForScript(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
+
+/** Search engines show about 155–160 characters of a description. */
+const DESCRIPTION_MAX = 160;
+
+/**
+ * A page's text as a meta description: one line, at most 160 characters,
+ * cut at a word with an ellipsis when it is longer.
+ */
+export function metaDescription(text: string): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  if (flat.length <= DESCRIPTION_MAX) return flat;
+  const room = flat.slice(0, DESCRIPTION_MAX - 1);
+  const lastSpace = room.lastIndexOf(' ');
+  const cut = lastSpace > 0 ? room.slice(0, lastSpace) : room;
+  return `${cut.replace(/[\s,;:.]+$/, '')}…`;
+}
